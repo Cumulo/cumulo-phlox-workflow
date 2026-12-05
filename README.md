@@ -2,6 +2,14 @@
 
 使用 Phlox/Pixi 绘制前端、原生 Calcit WebSocket 服务端的实时应用模板。
 
+## 0.60.1 升级对使用者的影响
+
+前端与服务端需要一起升级到 Calcit / `@calcit/procs` 0.60.1。后端仍运行 `calcit --entry server`，部署目录仍为 `/servers/cumulo-phlox-workflow/`，旧 Map 存档与 WebSocket 输入继续在边界检查，控件的派发函数也集中检查后再执行操作。
+
+合并到 `main` 会触发源码 rsync（不含远程依赖安装与服务重启），生产上线请按以下顺序操作：先在生产主机升级工具链（`calcit 0.60.1`、`caps 0.1.2`）并备份 `storage.cirru`；随后合并触发 rsync（或先将新版 `deps.cirru` / `calcit.cirru` 暂存到部署目录），待新版清单到达 `/servers/cumulo-phlox-workflow/` 后再执行 `caps --strict --ci` 安装配套正式模块与 native dylib（`calcit-wss 0.3.0`、`calcit.std 0.2.72`、`bisection-key 0.0.62`、`phlox 0.13.5` 等）；最后重启服务端并用存档副本验证。
+
+双入口 strict、8 项服务端测试、前端构建以及基于临时隔离目录的原生后端 WebSocket 联机验收（覆盖旧存档恢复、注册/登录/登出、多客户端点位同步与增改删、畸形包拒绝和 `:effect/persist` 重启恢复）均已通过。
+
 ## 0.45.1 升级对使用者的影响
 
 请一起更新前端与后端。原生后端继续运行 `calcit --entry server`，部署目录仍为
@@ -40,7 +48,8 @@ port=19250 yarn watch-server
 隔离验收副本使用 WSS 官方显式回环绑定参数。服务端从源码所在目录读取
 `storage.cirru`，在原位置写入存档与 backups；升级前备份并用副本验证恢复。
 
-共享依赖使用 Phlox 0.12.2、Cumulo Reel 0.3.13 和 WS-EDN 0.3.2 的正式版本，
+共享依赖使用 Phlox 0.13.5、Cumulo Reel 0.3.17、WS-EDN 0.3.10 与原生模块
+`calcit-wss 0.3.0` / `calcit.std 0.2.72` / `bisection-key 0.0.62` 的正式发布版本，
 前后端应一起更新。
 
 ## CI 与部署

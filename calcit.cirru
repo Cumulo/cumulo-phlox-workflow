@@ -210,9 +210,8 @@
                             hint-fn $ Fn Dynamic Dynamic $ -> Unit
                             let
                                 value $ decode-map-as message $ Map Tag String
-                              if (fn? d!)
-                                d! $ schema/Op :session/remove-message $ .unwrap (.get value :id)
-                                raise "|Expected widget dispatch function"
+                              schema/dispatch-widget! d! $ fn () $ schema/Op :session/remove-message
+                                .unwrap $ .get value :id
                             , &unit
               container ({})
                 comp-status store $ [] 40 $ - (browser/viewport-height) 52
@@ -260,9 +259,7 @@
                 :color $ hslx 0 80 50
                 :on-pointertap $ fn (e d!)
                   hint-fn $ Fn Dynamic Dynamic $ -> Unit
-                  if (fn? d!)
-                    d! $ schema/Op :user/log-out
-                    raise "|Expected widget dispatch function"
+                  schema/dispatch-widget! d! $ fn () $ schema/Op :user/log-out
                   browser/storage-remove! $ :storage-key config/site
                   , &unit
           :examples $ []
@@ -297,9 +294,7 @@
                   :on $ {} $ :click
                     fn (e d!)
                       hint-fn $ Fn Dynamic Dynamic $ -> Unit
-                      if (fn? d!)
-                        d! $ schema/Op :reel/reset
-                        raise "|Expected widget dispatch function"
+                      schema/dispatch-widget! d! $ fn () $ schema/Op :reel/reset
                       , &unit
                 text $ {} (:text |Reset)
                   :position $ [] 6 2
@@ -315,9 +310,7 @@
                   :on $ {} $ :click
                     fn (e d!)
                       hint-fn $ Fn Dynamic Dynamic $ -> Unit
-                      if (fn? d!)
-                        d! $ schema/Op :reel/merge
-                        raise "|Expected widget dispatch function"
+                      schema/dispatch-widget! d! $ fn () $ schema/Op :reel/merge
                       , &unit
                 text $ {} (:text |Merge)
                   :position $ [] 6 2
@@ -333,9 +326,7 @@
                   :on $ {} $ :click
                     fn (e d!)
                       hint-fn $ Fn Dynamic Dynamic $ -> Unit
-                      if (fn? d!)
-                        d! $ schema/Op :effect/persist
-                        raise "|Expected widget dispatch function"
+                      schema/dispatch-widget! d! $ fn () $ schema/Op :effect/persist
                       , &unit
                 text $ {} (:text |Persist)
                   :position $ [] 6 2
@@ -404,9 +395,7 @@
                         :initial $ .unwrap $ .get state :username
                       fn (result)
                         hint-fn $ Fn String $ -> Unit
-                        if (fn? d!)
-                          d! $ schema/UiAction :states cursor $ .assoc state :username result
-                          raise "|Expected widget dispatch function"
+                        schema/dispatch-widget! d! $ fn () $ schema/UiAction :states cursor (.assoc state :username result)
                         , &unit
                     , &unit
                 comp-button $ {}
@@ -419,31 +408,25 @@
                         :initial $ .unwrap $ .get state :password
                       fn (result)
                         hint-fn $ Fn String $ -> Unit
-                        if (fn? d!)
-                          d! $ schema/UiAction :states cursor $ .assoc state :password result
-                          raise "|Expected widget dispatch function"
+                        schema/dispatch-widget! d! $ fn () $ schema/UiAction :states cursor (.assoc state :password result)
                         , &unit
                     , &unit
                 comp-button $ {} (:text "|Sign up")
                   :position $ [] -100 20
                   :on-pointertap $ fn (e d!)
                     hint-fn $ Fn Dynamic Dynamic $ -> Unit
-                    if (fn? d!)
-                      d! $ schema/Op :user/sign-up
-                        .unwrap $ .get state :username
-                        .unwrap $ .get state :password
-                      raise "|Expected widget dispatch function"
+                    schema/dispatch-widget! d! $ fn () $ schema/Op :user/sign-up
+                      .unwrap $ .get state :username
+                      .unwrap $ .get state :password
                     browser/storage-set! (:storage-key config/site) (format-cirru-edn pass)
                     , &unit
                 comp-button $ {} (:text "|Log in")
                   :position $ [] -30 20
                   :on-pointertap $ fn (e d!)
                     hint-fn $ Fn Dynamic Dynamic $ -> Unit
-                    if (fn? d!)
-                      d! $ schema/Op :user/log-in
-                        .unwrap $ .get state :username
-                        .unwrap $ .get state :password
-                      raise "|Expected widget dispatch function"
+                    schema/dispatch-widget! d! $ fn () $ schema/Op :user/log-in
+                      .unwrap $ .get state :username
+                      .unwrap $ .get state :password
                     browser/storage-set! (:storage-key config/site) (format-cirru-edn pass)
                     , &unit
           :examples $ []
@@ -468,9 +451,7 @@
                 :position $ [] 160 0
                 :on-pointertap $ fn (e d!)
                   hint-fn $ Fn Dynamic Dynamic $ -> Unit
-                  if (fn? d!)
-                    d! $ schema/Op :workspace/add-point
-                    raise "|Expected widget dispatch function"
+                  schema/dispatch-widget! d! $ fn () $ schema/Op :workspace/add-point
                   , &unit
               rect
                 {}
@@ -500,9 +481,7 @@
                                   point $ decode-map-as position $ List Number
                                 if
                                   = 2 $ .len point
-                                  if (fn? d!)
-                                    d! $ schema/Op :workspace/update-point k point
-                                    raise "|Expected widget dispatch function"
+                                  schema/dispatch-widget! d! $ fn () $ schema/Op :workspace/update-point k point
                                   raise "|Expected two point coordinates"
                               , &unit
           :examples $ []
@@ -694,6 +673,7 @@
           :schema $ quote $ Fn Input
             -> $ Result Op String
             :generics Input
+            :open :decode
         'decode-client-op $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn decode-client-op (tag data)
             try
@@ -726,6 +706,7 @@
           :schema $ quote $ Fn Tag Input
             -> $ Result Op String
             :generics Input
+            :open :decode
         'decode-client-store $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn decode-client-store (value)
             try
@@ -888,6 +869,19 @@
           :schema $ quote $ Fn Input
             -> $ Result UiAction String
             :generics Input
+            :open :decode
+        'dispatch-widget! $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn dispatch-widget! (dispatch op)
+            if (fn? dispatch)
+              dispatch $ op
+              raise "|Expected widget dispatch function"
+            , &unit
+          :examples $ []
+          :schema $ quote $ Fn Dispatch
+            Fn $ -> Operation
+            -> Unit
+            :generics Dispatch Operation
+            :open :decode
         'op-wire $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn op-wire (op)
             match op
@@ -929,7 +923,7 @@
               (:some value)
                 if (nil? value) None value
           :examples $ []
-          :schema $ quote $ Fn (Option Dynamic) (-> Dynamic)
+          :schema $ quote $ Fn (Option Dynamic) (-> Dynamic) (:open :decode)
         'parse-client-packet $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn parse-client-packet (text)
             try
@@ -1021,6 +1015,7 @@
           :schema $ quote $ Fn Input
             -> $ Map Tag Dynamic
             :generics Input
+            :open :decode
         'session $ %{} 'CodeEntry (:doc |)
           :code $ quote $ def session
             Session :user-id None :id None :nickname None :router router :messages $ {}
@@ -1059,6 +1054,7 @@
           :schema $ quote $ Fn Input
             -> $ Map Tag Dynamic
             :generics Input
+            :open :decode
         'user $ %{} 'CodeEntry (:doc |)
           :code $ quote $ def user
             {} (:name nil) (:id nil) (:nickname nil) (:avatar nil) (:password nil)
