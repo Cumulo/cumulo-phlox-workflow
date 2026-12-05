@@ -2,11 +2,11 @@
 
 使用 Phlox/Pixi 绘制前端、原生 Calcit WebSocket 服务端的实时应用模板。
 
-## 0.53.0 升级对使用者的影响
+## 0.60.1 升级对使用者的影响
 
-前端与服务端需要一起升级到 Calcit / `@calcit/procs` 0.53.0，并重新安装正式模块与 native dylib。后端仍运行 `calcit --entry server`，服务器目录和独立安装、重启流程保持；请先用存档副本验证再部署。旧存档与 WebSocket 输入继续在边界检查，控件的派发函数也集中检查后再执行操作。
+前端与服务端需要一起升级到 Calcit / `@calcit/procs` 0.60.1，并通过 `caps --strict --ci` 重新安装正式模块与 native dylib（`calcit-wss 0.3.0`、`calcit.std 0.2.72`、`bisection-key 0.0.62`、`phlox 0.13.5` 等）。后端仍运行 `calcit --entry server`，服务器目录和独立安装、重启流程保持；请先用存档副本验证再部署。旧 Map 存档与 WebSocket 输入继续在边界检查，控件的派发函数也集中检查后再执行操作。
 
-双入口 strict、原有服务端测试及前端构建通过。本轮只验收了无后端时的离线页面，尚未重新验收登录、同步和交互；本 PR 不自动合并或部署生产服务。
+双入口 strict、8 项服务端测试、前端构建以及基于临时隔离目录的原生后端 WebSocket 联机验收（覆盖旧存档恢复、注册/登录/登出、多客户端点位同步与增改删、畸形包拒绝和 `:effect/persist` 重启恢复）均已通过；合并到 `main` 会触发 rsync 部署，请在生产主机完成工具链与依赖安装后再合并上线。
 
 ## 0.45.1 升级对使用者的影响
 
@@ -46,7 +46,8 @@ port=19250 yarn watch-server
 隔离验收副本使用 WSS 官方显式回环绑定参数。服务端从源码所在目录读取
 `storage.cirru`，在原位置写入存档与 backups；升级前备份并用副本验证恢复。
 
-共享依赖使用 Phlox 0.12.2、Cumulo Reel 0.3.13 和 WS-EDN 0.3.2 的正式版本，
+共享依赖使用 Phlox 0.13.5、Cumulo Reel 0.3.17、WS-EDN 0.3.10 与原生模块
+`calcit-wss 0.3.0` / `calcit.std 0.2.72` / `bisection-key 0.0.62` 的正式发布版本，
 前后端应一起更新。
 
 ## CI 与部署
