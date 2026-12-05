@@ -4,9 +4,11 @@
 
 ## 0.60.1 升级对使用者的影响
 
-前端与服务端需要一起升级到 Calcit / `@calcit/procs` 0.60.1，并通过 `caps --strict --ci` 重新安装正式模块与 native dylib（`calcit-wss 0.3.0`、`calcit.std 0.2.72`、`bisection-key 0.0.62`、`phlox 0.13.5` 等）。后端仍运行 `calcit --entry server`，服务器目录和独立安装、重启流程保持；请先用存档副本验证再部署。旧 Map 存档与 WebSocket 输入继续在边界检查，控件的派发函数也集中检查后再执行操作。
+前端与服务端需要一起升级到 Calcit / `@calcit/procs` 0.60.1。后端仍运行 `calcit --entry server`，部署目录仍为 `/servers/cumulo-phlox-workflow/`，旧 Map 存档与 WebSocket 输入继续在边界检查，控件的派发函数也集中检查后再执行操作。
 
-双入口 strict、8 项服务端测试、前端构建以及基于临时隔离目录的原生后端 WebSocket 联机验收（覆盖旧存档恢复、注册/登录/登出、多客户端点位同步与增改删、畸形包拒绝和 `:effect/persist` 重启恢复）均已通过；合并到 `main` 会触发 rsync 部署，请在生产主机完成工具链与依赖安装后再合并上线。
+合并到 `main` 会触发源码 rsync（不含远程依赖安装与服务重启），生产上线请按以下顺序操作：先在生产主机升级工具链（`calcit 0.60.1`、`caps 0.1.2`）并备份 `storage.cirru`；随后合并触发 rsync（或先将新版 `deps.cirru` / `calcit.cirru` 暂存到部署目录），待新版清单到达 `/servers/cumulo-phlox-workflow/` 后再执行 `caps --strict --ci` 安装配套正式模块与 native dylib（`calcit-wss 0.3.0`、`calcit.std 0.2.72`、`bisection-key 0.0.62`、`phlox 0.13.5` 等）；最后重启服务端并用存档副本验证。
+
+双入口 strict、8 项服务端测试、前端构建以及基于临时隔离目录的原生后端 WebSocket 联机验收（覆盖旧存档恢复、注册/登录/登出、多客户端点位同步与增改删、畸形包拒绝和 `:effect/persist` 重启恢复）均已通过。
 
 ## 0.45.1 升级对使用者的影响
 
