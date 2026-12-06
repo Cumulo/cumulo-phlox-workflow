@@ -64,9 +64,9 @@
           :code $ quote $ defn load-fonts! (ready)
             let
                 host $ unsafe-coerce
-                  js/Promise.all $ js-array
-                    .load! $ unsafe-coerce (new FontFaceObserver "|Josefin Sans") FontObserverHost
-                    .load! $ unsafe-coerce (new FontFaceObserver |Hind) FontObserverHost
+                  js/Promise.all $ calcit.js/js-array
+                    .load! $ unsafe-coerce (calcit.js/new FontFaceObserver "|Josefin Sans") FontObserverHost
+                    .load! $ unsafe-coerce (calcit.js/new FontFaceObserver |Hind) FontObserverHost
                   , 'js-ffi.shared/PromiseHost
               host .then! $ fn (_)
                 hint-fn $ Fn (JsNullish JsObject) (-> Unit)
